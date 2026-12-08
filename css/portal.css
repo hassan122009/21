@@ -1,0 +1,55 @@
+/* ============================================================================
+   بوابة ولي الأمر والطالب (portal.html) — صفحة مستقلة بلا هيكل التطبيق. البادئة .pt-
+   ============================================================================ */
+.pt-body { background: var(--paper); }
+.pt-login { gap: 16px; }
+.pt-note { max-inline-size: 440px; margin: 0 auto; padding: 16px 20px 0; }
+
+.pt-wrap { max-inline-size: 620px; margin-inline: auto; min-block-size: 100dvh; box-sizing: border-box; padding: 14px 16px calc(24px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 14px; }
+.pt-head { display: flex; align-items: center; gap: 12px; padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.pt-logo { inline-size: 52px; block-size: 52px; border-radius: 14px; object-fit: contain; background: var(--surface-2); border: 1px solid var(--line); flex: none; }
+.pt-logo.ph { display: grid; place-items: center; background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+.pt-who { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 1px; }
+.pt-who h1 { margin: 0; }
+.pt-switch { flex-wrap: nowrap; overflow-x: auto; padding-block-end: 2px; scrollbar-width: none; }
+.pt-switch::-webkit-scrollbar { display: none; }
+.pt-switch .chip { flex: none; }
+
+.pt-tabs { position: sticky; inset-block-start: 0; z-index: 5; display: flex; gap: 4px; padding: 5px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--sh-1, 0 1px 2px rgb(0 0 0 / .05)); }
+.pt-tabs button { flex: 1; min-block-size: 44px; border: 0; border-radius: calc(var(--r-lg) - 4px); background: transparent; color: var(--ink-2); font: inherit; font-weight: 600; cursor: pointer; }
+.pt-tabs button.on { background: var(--brand); color: var(--on-brand); }
+.pt-tabs button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.pt-main { display: flex; flex-direction: column; gap: 14px; min-inline-size: 0; }
+
+.pt-next { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: var(--r-lg); background: var(--brand-soft); color: var(--ink); border: 1px solid transparent; }
+.pt-next .ico { flex: none; margin-block-start: 2px; color: var(--brand); }
+.pt-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.pt-stats .stat { align-items: center; text-align: center; padding: 12px 6px; }
+.pt-counts { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: var(--fs-sm); color: var(--ink-2); }
+.pt-counts b { font-size: var(--fs-md); }
+.pt-score { text-align: end; line-height: 1.3; }
+.pt-score > b { font-size: var(--fs-lg); }
+.pt-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-block-start: auto; padding-block-start: 6px; }
+.pt-foot .btn .ico { margin-inline-end: 2px; }
+
+/* ---- الحساب الموقوف / الخروج التلقائي / التحديث / تذكّرني ---- */
+.pt-blocked { display: flex; flex-direction: column; gap: 10px; }
+.pt-bl { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: var(--r-lg); background: var(--warn-soft); color: var(--warn-ink); border: 1px solid color-mix(in srgb, var(--warn) 38%, transparent); animation: pop-in .25s ease both; }
+.pt-bl.gone { background: var(--bad-soft); color: var(--bad-ink); border-color: color-mix(in srgb, var(--bad) 38%, transparent); }
+.pt-bl-ic { flex: none; inline-size: 46px; block-size: 46px; border-radius: 14px; display: grid; place-items: center; background: var(--warn-solid); color: #3a2600; }
+.pt-bl.gone .pt-bl-ic { background: var(--bad-solid); color: #fff; }
+.pt-bl-ic.info { background: var(--brand-soft); color: var(--brand); }
+.pt-bl-body { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 4px; }
+.pt-bl-t { font-weight: 700; font-size: var(--fs-md); }
+.pt-bl-d { font-size: var(--fs-sm); line-height: 1.7; }
+.pt-bl-ph { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 6px; }
+.pt-bl-ph .btn { background: var(--surface); color: var(--ink); text-decoration: none; }
+.pt-center { align-items: center; text-align: center; }
+.pt-remember { margin-block-start: -2px; }
+.pt-refresh { flex: none; inline-size: 44px; block-size: 44px; border-radius: 14px; border: 1px solid var(--line); background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; cursor: pointer; transition: transform .12s ease, background .2s ease; }
+.pt-refresh:active { transform: scale(.9); }
+.pt-refresh:disabled { cursor: progress; }
+.pt-refresh:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.pt-refresh.busy .ico { animation: spin .8s linear infinite; }
+.pt-flash { padding: 10px 14px; border-radius: 12px; background: var(--ink); color: var(--paper); font-size: var(--fs-sm); text-align: center; animation: pop-in .2s ease both; }
+@media (prefers-reduced-motion: reduce) { .pt-refresh.busy .ico { animation-duration: 1.8s; } .pt-bl, .pt-flash { animation: none; } }

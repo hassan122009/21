@@ -1,0 +1,71 @@
+/* ============================================================================
+   الكروت: معاينة الوجهين، الدفعات، أكواد الدفعة، فحص كارت، وورقة بيانات الطالب المطبوعة.
+   البادئة .crd-   (ورقة البيانات بيضاء دائمًا لأنها مطبوعة، فألوانها ثابتة لا متغيرة)
+   ============================================================================ */
+
+/* ---------- المعاينة ---------- */
+.crd-faces { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.crd-face { display: grid; place-items: center; min-block-size: 140px; padding: 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.crd-canvas { display: block; inline-size: 100%; max-inline-size: 440px; block-size: auto; aspect-ratio: 85.6 / 54; border-radius: 3.7% / 5.9%; box-shadow: var(--sh-pop); background: #fff; }
+.crd-ph { display: grid; place-items: center; }
+.crd-note { margin-block-start: 8px; line-height: 1.6; }
+
+/* ---------- حجز الدفعة ---------- */
+.crd-est { font-size: var(--fs-sm); line-height: 1.6; }
+.crd-est.none { background: var(--bad-soft); border-color: transparent; color: var(--bad-ink); }
+.crd-check { display: flex; gap: 8px; align-items: stretch; }
+.crd-check > .input { flex: 1; min-width: 0; }
+
+/* ---------- الدفعات ---------- */
+.crd-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-block-end: 12px; }
+@media (min-width: 720px) { .crd-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.crd-batch { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 12px; padding: 12px 16px; border-block-end: 1px solid var(--line); }
+.crd-batch:last-child { border-block-end: 0; }
+.crd-b-main { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.crd-b-t { display: flex; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; }
+.crd-b-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.crd-b-badges:empty { display: none; }
+.crd-b-btns { display: flex; align-items: center; gap: 6px; margin-inline-start: auto; }
+
+/* ---------- أكواد الدفعة ---------- */
+.crd-codes { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 6px; max-block-size: 52vh; overflow: auto; padding: 2px; }
+.crd-code { direction: ltr; text-align: center; padding: 6px 4px; border-radius: var(--r-sm); background: var(--ok-soft); color: var(--ok-ink); font-weight: 600; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.crd-code.used { background: var(--brand-soft); color: var(--brand); }
+.crd-code.void { background: var(--bad-soft); color: var(--bad-ink); text-decoration: line-through; }
+
+/* ---------- ورقة بيانات الطالب ----------
+   كل المقاسات داخل الورقة بوحدة cqw (نسبة من عرضها) فتتطابق المعاينة مع الطباعة تمامًا. */
+.crd-opts { margin-block-end: 14px; }
+.crd-paper { container-type: inline-size; inline-size: 100%; max-inline-size: 794px; margin-inline: auto; aspect-ratio: 210 / 297; background: #fff; color: #14161c; border: 1px solid var(--line); border-radius: 6px; box-shadow: var(--sh-pop); overflow: hidden; }
+.crd-grid { box-sizing: border-box; display: grid; inline-size: 100%; block-size: 100%; padding: 4.6cqw; gap: 3cqw; }
+.crd-paper.n1 .crd-grid { grid-template-rows: 1fr; }
+.crd-paper.n2 .crd-grid { grid-template-rows: repeat(2, 1fr); }
+.crd-paper.n4 .crd-grid { grid-template: repeat(2, 1fr) / repeat(2, 1fr); }
+.crd-ds { --k: 1; display: flex; flex-direction: column; gap: 1.5em; min-block-size: 0; padding: 2.2em 2.4em; font-size: calc(1.75cqw * var(--k)); line-height: 1.5; border: .14em dashed #9aa0ae; border-radius: 1em; overflow: hidden; }
+.crd-paper.n1 .crd-ds { --k: 1.2; }
+.crd-paper.n4 .crd-ds { --k: .74; }
+.crd-ds-head { display: flex; align-items: center; gap: .8em; padding-block-end: .8em; border-block-end: .18em solid #14161c; }
+.crd-ds-logo { max-block-size: 3.4em; max-inline-size: 5em; object-fit: contain; }
+.crd-ds-org { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.crd-ds-org b { font-size: 1.22em; line-height: 1.3; }
+.crd-ds-org span { color: #4d5363; font-size: .92em; }
+.crd-ds-title { flex: none; padding: .25em .8em; border: .14em solid #14161c; border-radius: .6em; font-weight: 800; font-size: 1.05em; white-space: nowrap; }
+.crd-ds-fields { list-style: none; margin: 0; padding: 0; flex: 1; min-block-size: 0; display: flex; flex-direction: column; justify-content: space-evenly; gap: .4em; }
+.crd-ds-fields li { display: grid; grid-template-columns: 1.7em auto minmax(0, 1fr); align-items: end; gap: .6em; }
+.crd-ds-fields .n { display: grid; place-items: center; inline-size: 1.7em; block-size: 1.7em; border-radius: 50%; background: #14161c; color: #fff; font-weight: 700; font-size: .85em; }
+.crd-ds-fields .l { font-weight: 700; white-space: nowrap; }
+.crd-ds-fields .v { min-block-size: 1.9em; padding-inline: .4em; border-block-end: .13em solid #5b6171; font-weight: 600; }
+.crd-ds-fields .boxes { direction: ltr; display: flex; justify-content: flex-start; gap: .4em; }
+.crd-ds-fields .boxes i { display: block; inline-size: 2em; block-size: 2.3em; border: .13em solid #3a3f4d; border-radius: .3em; }
+.crd-ds-consent { margin: 0; padding: .6em .8em; background: #f1f2f6; border-radius: .6em; font-size: .94em; line-height: 1.6; }
+.crd-ds-sign { display: flex; align-items: flex-end; gap: .6em; font-weight: 600; }
+.crd-ds-sign .line { flex: 1; min-block-size: 1.8em; border-block-end: .13em solid #5b6171; }
+
+/* ---------- الطباعة ---------- */
+@media print {
+  @page { size: A4; margin: 0; }
+  .crd-sheetpage.page { max-inline-size: none; padding: 0; margin: 0; }
+  .crd-paper { inline-size: 210mm; max-inline-size: none; block-size: 296mm; aspect-ratio: auto; margin: 0; border: 0; border-radius: 0; box-shadow: none; break-inside: avoid; }
+  .crd-ds { border-color: #b4b9c6; }
+  .crd-paper, .crd-paper * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

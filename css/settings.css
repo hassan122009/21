@@ -1,0 +1,63 @@
+/* الإعدادات ومعالج الإعداد الأول: .set-* و .wiz-* — متغيّرات التصميم فقط وخصائص منطقية (RTL) */
+
+/* أيقونة بداية الصف */
+.set-ico { width: 40px; height: 40px; border-radius: var(--r-md); background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; flex: none; }
+.set-empty-note { padding: 4px; }
+.set-past { opacity: .7; }
+.set-toggle { width: 100%; background: none; border: 0; cursor: pointer; color: inherit; font: inherit; min-height: var(--tap); text-align: start; }
+.set-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: var(--r-sm); }
+
+/* شريط الحفظ اللاصق أسفل النماذج الطويلة */
+.set-savebar { position: sticky; bottom: calc(var(--tabbar-h, 0px) + 8px); padding-block: 10px 4px; background: linear-gradient(to top, var(--paper) 72%, transparent); z-index: 2; }
+
+/* الشعار */
+.set-logo-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.set-logo { width: 64px; height: 64px; border-radius: var(--r-md); border: 1px dashed var(--line-strong); background: var(--surface-2); color: var(--ink-3); display: grid; place-items: center; overflow: hidden; flex: none; }
+.set-logo img { width: 100%; height: 100%; object-fit: contain; }
+
+/* جدول مواعيد المجموعة: صفّان على الجوال وصف واحد على العريض */
+.set-sched { display: flex; flex-direction: column; gap: 10px; }
+.set-sched-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; grid-template-areas: "day day del" "from to del"; gap: 8px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-2); }
+.set-sched-row > :nth-child(1) { grid-area: day; }
+.set-sched-row > :nth-child(2) { grid-area: from; }
+.set-sched-row > :nth-child(3) { grid-area: to; }
+.set-sched-row > :nth-child(4) { grid-area: del; }
+.set-sched-row .input, .set-sched-row .select { min-width: 0; width: 100%; direction: ltr; text-align: center; }
+.set-sched-row .select { direction: rtl; text-align: start; }
+@media (min-width: 560px) {
+  .set-sched-row { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) auto; grid-template-areas: "day from to del"; border: 0; padding: 0; background: none; }
+}
+
+/* كود الدعوة */
+.set-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--fs-3xl); font-weight: 700; letter-spacing: .16em; text-align: center; padding: 18px 10px; border: 2px dashed var(--line-strong); border-radius: var(--r-lg); background: var(--surface-2); user-select: all; direction: ltr; overflow-wrap: anywhere; }
+.set-code-sm { display: block; width: fit-content; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--fs-sm); font-weight: 600; letter-spacing: .12em; color: var(--ink-2); }
+
+/* محرر القوالب */
+.set-body { min-height: 140px; line-height: 1.8; }
+.set-vars { display: flex; flex-wrap: wrap; gap: 8px; }
+.set-var { min-height: var(--tap); padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+.set-var:hover { border-color: var(--brand); color: var(--brand); }
+.set-var:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.set-preview { white-space: pre-wrap; line-height: 1.9; padding: 12px 14px; border-radius: var(--r-lg); background: var(--ok-soft); color: var(--ink); border: 1px solid var(--line); overflow-wrap: anywhere; }
+
+/* ================================ المعالج */
+.wiz { display: flex; flex-direction: column; gap: 16px; }
+.wiz-steps { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0; }
+.wiz-step { flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: var(--fs-xs); color: var(--ink-3); }
+.wiz-step .n { position: relative; z-index: 1; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--line-strong); background: var(--surface); font-weight: 700; font-size: var(--fs-sm); }
+.wiz-step::before { content: ""; position: absolute; top: 15px; inset-inline-start: calc(50% + 20px); inset-inline-end: calc(-50% + 20px); height: 2px; background: var(--line); }
+.wiz-step:last-child::before { display: none; }
+.wiz-step.done::before { background: var(--ok); }
+.wiz-step.done .n { border-color: var(--ok); background: var(--ok-soft); color: var(--ok-ink); }
+.wiz-step.on .n { border-color: var(--brand); background: var(--brand); color: var(--on-brand); }
+.wiz-step .l { display: none; }
+.wiz-step.on .l { display: block; color: var(--ink); font-weight: 700; }
+@media (min-width: 640px) { .wiz-step .l { display: block; } }
+.wiz-card { display: flex; flex-direction: column; gap: 14px; }
+.wiz-card > .h2 { margin: 0; }
+.wiz-sub { margin-top: -8px; }
+.wiz-add { padding-top: 4px; }
+.wiz-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.wiz-demo { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; padding-top: 4px; }
+.wiz-link { background: none; border: 0; padding: 0; min-height: var(--tap); color: var(--brand); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.wiz-link:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: var(--r-sm); }

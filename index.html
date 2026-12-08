@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4338ca">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>منصة المعلم</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script>try{var t=localStorage.getItem('tp-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+#boot{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font:16px/1.7 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#fff;background:linear-gradient(135deg,#3730a3,#6d28d9 52%,#be185d);background-size:220% 220%;animation:bootbg 10s ease-in-out infinite}
+@keyframes bootbg{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+#root:not(:empty)~#boot{display:none}
+#boot .boot-logo{width:84px;height:84px;border-radius:24px;background:#fff;display:grid;place-items:center;box-shadow:0 18px 40px -12px rgba(0,0,0,.45);animation:bootfloat 2.4s ease-in-out infinite}
+#boot .boot-logo img{width:58px;height:58px;border-radius:14px}
+@keyframes bootfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+#boot .boot-name{font-size:1.35rem;font-weight:700}
+#boot p{margin:0}
+#boot .boot-bar{width:min(220px,60vw);height:6px;border-radius:6px;background:rgba(255,255,255,.28);overflow:hidden}
+#boot .boot-bar i{display:block;height:100%;width:40%;border-radius:6px;background:#fff;animation:bootbar 1.3s ease-in-out infinite}
+@keyframes bootbar{0%{transform:translateX(120%)}100%{transform:translateX(-260%)}}
+#boot .boot-err{width:min(30rem,100%);padding:20px 18px 16px;border-radius:22px;background:rgba(255,255,255,.97);color:#1d2233;box-shadow:0 24px 60px -20px rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;gap:8px}
+#boot .boot-err[hidden],#boot .boot-msg[hidden],#boot .boot-bar[hidden]{display:none}
+#boot .boot-err-i{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:1.7rem;background:#eef0ff}
+#boot .boot-err-t{font-size:1.15rem;font-weight:700}
+#boot .boot-err-d{color:#4b5568;max-width:24rem}
+#boot .boot-btn{margin-top:6px;min-height:48px;padding:0 26px;border:0;border-radius:14px;background:linear-gradient(135deg,#4338ca,#7c3aed);color:#fff;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 10px 22px -10px #4338ca}
+#boot .boot-btn:active{transform:scale(.97)}
+#boot .boot-auto{font-size:.85rem;color:#78829a}
+#boot details{margin-top:6px;width:100%;text-align:right;font-size:.85rem;color:#4b5568}
+#boot summary{cursor:pointer;color:#78829a;text-align:center}
+#boot details p{margin-top:8px;padding:10px 12px;border-radius:12px;background:#f3f4f0}
+#boot a{color:#4338ca;font-weight:700;text-decoration:underline}
+#boot code{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;background:rgba(127,127,127,.2);padding:0 6px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){#boot,#boot *{animation:none!important}}
+</style>
+<noscript><style>#boot .boot-bar,#boot .boot-msg{display:none}</style></noscript>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/session.css">
+<link rel="stylesheet" href="css/students.css">
+<link rel="stylesheet" href="css/grades.css">
+<link rel="stylesheet" href="css/accounts.css">
+<link rel="stylesheet" href="css/more.css">
+<link rel="stylesheet" href="css/settings.css">
+<link rel="stylesheet" href="css/cards.css">
+<link rel="stylesheet" href="css/theme.css">
+<script type="importmap">{"imports":{"preact":"./vendor/preact.js","preact/hooks":"./vendor/preact-hooks.js","htm":"./vendor/htm.js"}}</script>
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<div id="boot" aria-live="polite">
+  <div class="boot-logo"><img src="icons/icon.svg" alt="" width="58" height="58"></div>
+  <div class="boot-name">منصة المعلم</div>
+  <p class="boot-msg">جارٍ التحميل…</p>
+  <div class="boot-bar" aria-hidden="true"><i></i></div>
+  <div class="boot-err" hidden>
+    <div class="boot-err-i" aria-hidden="true">📡</div>
+    <div class="boot-err-t"></div>
+    <p class="boot-err-d"></p>
+    <button type="button" class="boot-btn" id="boot-retry">إعادة المحاولة</button>
+    <p class="boot-auto" hidden>ستفتح الصفحة تلقائيًا بمجرد عودة الاتصال.</p>
+    <details class="boot-dev" hidden><summary>تفاصيل تقنية</summary><p class="boot-dev-body">إن كنت صاحب المنصة وتظهر لك هذه الرسالة دائمًا: تأكد أن مجلدات <code>js</code> و<code>css</code> و<code>vendor</code> وملف <code>config.js</code> مرفوعة بجانب <code>index.html</code> مباشرة وليست داخل مجلد إضافي، ثم افتح <a href="check.html">صفحة الفحص</a> لمعرفة السبب بالتحديد.</p></details>
+  </div>
+  <noscript><p>تحتاج هذه الصفحة إلى تفعيل JavaScript في المتصفح.</p></noscript>
+</div>
+<script>
+(function () {
+  var boot = document.getElementById('boot'), root = document.getElementById('root');
+  if (!boot || !root) return;
+  var msg = boot.querySelector('.boot-msg'), bar = boot.querySelector('.boot-bar'), card = boot.querySelector('.boot-err');
+  var ti = card.querySelector('.boot-err-t'), de = card.querySelector('.boot-err-d'), ic = card.querySelector('.boot-err-i');
+  var auto = card.querySelector('.boot-auto'), dev = card.querySelector('.boot-dev'), devBody = card.querySelector('.boot-dev-body');
+  var shown = false;
+  function fail(kind) {
+    if (root.firstChild || shown) return;
+    shown = true;
+    if (kind === 'offline') {
+      ic.textContent = '📡'; ti.textContent = 'لا يوجد اتصال بالإنترنت';
+      de.textContent = 'تأكد من الواي فاي أو بيانات الهاتف ثم أعد المحاولة. ستتمكن من الدخول فور عودة الاتصال.';
+      auto.hidden = false;
+    } else if (kind === 'file') {
+      ic.textContent = '🔗'; ti.textContent = 'افتح الصفحة من رابطها';
+      de.textContent = 'لا يمكن تشغيل المنصة بفتح الملف مباشرة من الجهاز. افتحها من الرابط الذي وصلك.';
+      dev.hidden = false; devBody.innerHTML = devBody.getAttribute('data-file') || devBody.innerHTML;
+    } else {
+      ic.textContent = '⏳'; ti.textContent = 'تعذّر فتح الصفحة الآن';
+      de.textContent = 'قد يكون الاتصال ضعيفًا أو الخدمة مشغولة لحظيًا. حاول مرة أخرى بعد قليل.';
+      if (devBody && devBody.textContent.trim()) dev.hidden = false;
+    }
+    if (msg) msg.hidden = true; if (bar) bar.hidden = true; card.hidden = false;
+  }
+  var kind = function () { return navigator.onLine === false ? 'offline' : 'slow'; };
+  document.getElementById('boot-retry').addEventListener('click', function () { location.reload(); });
+  // حين يظهر التطبيق تُزال شاشة التحميل نهائيًا
+  if (window.MutationObserver) {
+    var mo = new MutationObserver(function () { if (!root.firstChild) return; mo.disconnect(); if (boot.parentNode) boot.parentNode.removeChild(boot); });
+    mo.observe(root, { childList: true });
+  }
+  window.addEventListener('online', function () { if (!root.firstChild) location.reload(); });
+  window.addEventListener('offline', function () { if (!root.firstChild && shown === false) setTimeout(function () { fail('offline'); }, 2500); });
+  if (location.protocol === 'file:') { fail('file'); return; }
+  // أعطال تحميل الملفات الأساسية فقط (سكربت/ستايل) أو خطأ برمجي قبل ظهور التطبيق
+  window.addEventListener('error', function (e) {
+    var t = e && e.target;
+    if (t && t !== window && t.tagName !== 'SCRIPT' && t.tagName !== 'LINK') return;
+    setTimeout(function () { fail(kind()); }, 600);
+  }, true);
+  window.addEventListener('unhandledrejection', function () { setTimeout(function () { fail(kind()); }, 600); });
+  setTimeout(function () { fail(kind()); }, 9000);
+})();
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

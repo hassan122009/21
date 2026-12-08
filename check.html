@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#2837c8">
+<title>فحص المنصة</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#f3f4f0;--card:#fff;--ink:#1d2233;--mut:#5b6275;--line:#dcdfe6;--ok:#16794a;--okbg:#e2f3ea;--bad:#b3261e;--badbg:#fbe7e4;--warn:#8a5a00;--warnbg:#fff1d0;--pri:#2837c8}
+@media (prefers-color-scheme:dark){:root{--bg:#15171d;--card:#1e212a;--ink:#e7e9f2;--mut:#a3a9bb;--line:#323644;--ok:#6fd3a0;--okbg:#14301f;--bad:#ff9a90;--badbg:#3a1a18;--warn:#f2c46d;--warnbg:#3a2d10}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+main{max-width:42rem;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.45rem;margin:8px 0 4px}
+.lead{margin:0 0 16px;color:var(--mut)}
+.sum{padding:12px 14px;border-radius:14px;font-weight:700;margin-bottom:14px;background:var(--card);border:1px solid var(--line)}
+.sum.ok{background:var(--okbg);color:var(--ok);border-color:transparent}
+.sum.bad{background:var(--badbg);color:var(--bad);border-color:transparent}
+.sum.warn{background:var(--warnbg);color:var(--warn);border-color:transparent}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.row{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.ic{flex:none;width:28px;height:28px;margin-top:2px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.95rem;background:var(--line);color:var(--mut)}
+.row.ok .ic{background:var(--okbg);color:var(--ok)}
+.row.bad .ic{background:var(--badbg);color:var(--bad)}
+.row.warn .ic{background:var(--warnbg);color:var(--warn)}
+.tx{min-width:0}
+.tx b{display:block}
+.d{margin:2px 0 0;color:var(--mut);overflow-wrap:anywhere}
+code{direction:ltr;unicode-bidi:isolate;display:inline-block;font:.9em ui-monospace,Menlo,Consolas,monospace;background:rgba(127,127,127,.18);padding:0 6px;border-radius:6px;overflow-wrap:anywhere;max-width:100%}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+button,.btn{font:inherit;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+textarea{width:100%;min-height:10rem;margin-top:12px;direction:ltr;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px}
+textarea[hidden]{display:none}
+.foot{margin:20px 0 0;color:var(--mut);font-size:.9rem}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<main>
+  <h1>فحص المنصة</h1>
+  <p class="lead">تتأكد هذه الصفحة أن ملفات المنصة مرفوعة كاملة وأن الاتصال بقاعدة البيانات سليم. لا تغيّر أي بيانات.</p>
+  <div id="sum" class="sum" role="status" aria-live="polite">جارٍ الفحص…</div>
+  <ul id="list" class="list"></ul>
+  <div class="actions">
+    <button id="again" class="pri" type="button">إعادة الفحص</button>
+    <button id="copy" type="button">نسخ التقرير</button>
+    <a class="btn" href="index.html">فتح المنصة</a>
+  </div>
+  <textarea id="rep" readonly hidden aria-label="تقرير الفحص"></textarea>
+  <p class="foot">عند طلب المساعدة أرسل نص التقرير (زر «نسخ التقرير»). لا يحتوي مفاتيح ولا بيانات طلاب.</p>
+  <noscript><p>تحتاج هذه الصفحة إلى تفعيل JavaScript في المتصفح.</p></noscript>
+</main>
+<script>
+(function () {
+  'use strict';
+  var cfg = window.PLATFORM_CONFIG || {};
+  var base = new URL('./', location.href).href;
+  var ICON = { ok: '✓', bad: '✕', warn: '!', info: 'i', wait: '…' };
+  var $ = function (id) { return document.getElementById(id); };
+  var rows = [];
+
+  // الملفات التي لا تعمل المنصة بدونها (موجودة في النسخة المبنية ونسخة المصدر معًا)
+  var KEY = ['index.html', 'portal.html', 'config.js', 'manifest.webmanifest', 'sw.js', 'css/app.css',
+    'js/main.js', 'js/portal.js', 'js/shell.js', 'js/auth.js', 'js/routes.js',
+    'vendor/supabase.js', 'vendor/preact.js', 'vendor/preact-hooks.js', 'vendor/htm.js', 'icons/icon.svg'];
+
+  function plural(n, one, two, few, many) {
+    return n === 1 ? one : n === 2 ? two : n >= 3 && n <= 10 ? n + ' ' + few : n + ' ' + many;
+  }
+
+  function summary() {
+    var c = { bad: 0, warn: 0, wait: 0 };
+    rows.forEach(function (r) { if (c[r.st] !== undefined) c[r.st]++; });
+    var el = $('sum');
+    if (c.wait) { el.className = 'sum'; el.textContent = 'جارٍ الفحص…'; return; }
+    if (c.bad) {
+      el.className = 'sum bad';
+      el.textContent = 'وُجدت ' + plural(c.bad, 'مشكلة واحدة', 'مشكلتان', 'مشاكل', 'مشكلة') + ' تحتاج إصلاحًا. اقرأ الصفوف الحمراء أدناه.';
+    } else if (c.warn) {
+      el.className = 'sum warn';
+      el.textContent = 'لا توجد مشاكل. هناك ' + plural(c.warn, 'ملاحظة واحدة', 'ملاحظتان', 'ملاحظات', 'ملاحظة') + ' اختيارية.';
+    } else {
+      el.className = 'sum ok';
+      el.textContent = 'كل شيء سليم.';
+    }
+  }
+
+  // ينشئ صفًا قيد الفحص ويعيد دالة لتحديث نتيجته: set(حالة، نص، نص-برمجي-اختياري)
+  function row(title) {
+    var li = document.createElement('li');
+    li.className = 'row wait';
+    var ic = document.createElement('span'); ic.className = 'ic'; ic.setAttribute('aria-hidden', 'true'); ic.textContent = ICON.wait;
+    var tx = document.createElement('div'); tx.className = 'tx';
+    var b = document.createElement('b'); b.textContent = title;
+    var d = document.createElement('p'); d.className = 'd'; d.textContent = 'جارٍ الفحص…';
+    tx.appendChild(b); tx.appendChild(d); li.appendChild(ic); li.appendChild(tx);
+    $('list').appendChild(li);
+    var rec = { st: 'wait', title: title, detail: '' };
+    rows.push(rec);
+    return function set(st, text, code) {
+      rec.st = st; rec.detail = text + (code ? ' ' + code : '');
+      li.className = 'row ' + st;
+      ic.textContent = ICON[st];
+      d.textContent = text;
+      if (code) { d.appendChild(document.createTextNode(' ')); var k = document.createElement('code'); k.textContent = code; d.appendChild(k); }
+      summary();
+    };
+  }
+
+  function head(u) {
+    return fetch(u, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+      return (r.status === 405 || r.status === 501) ? fetch(u, { cache: 'no-store' }) : r;
+    });
+  }
+  async function pool(items, n, fn) {
+    var i = 0;
+    await Promise.all(Array.from({ length: n }, async function () {
+      while (i < items.length) { var x = items[i++]; await fn(x); }
+    }));
+  }
+  // يفحص وجود قائمة ملفات ونوع ملفات JavaScript؛ يعيد { missing, badType }
+  async function probe(list) {
+    var missing = [], badType = [];
+    await pool(list, 6, async function (f) {
+      try {
+        var r = await head(f);
+        if (!r.ok) { missing.push(f); return; }
+        if (/\.js$/.test(f)) {
+          var ct = (r.headers.get('content-type') || '').toLowerCase().split(';')[0];
+          if (ct && !/javascript|ecmascript/.test(ct)) badType.push(f + ' (' + ct + ')');
+        }
+      } catch (e) { missing.push(f); }
+    });
+    missing.sort(); badType.sort();
+    return { missing: missing, badType: badType };
+  }
+  function listText(a) { return a.slice(0, 8).join('، ') + (a.length > 8 ? ' … و' + (a.length - 8) + ' غيرها' : ''); }
+  function jwtPayload(k) {
+    try { var p = k.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); while (p.length % 4) p += '='; return JSON.parse(atob(p)); } catch (e) { return null; }
+  }
+
+  async function run() {
+    $('list').textContent = '';
+    rows = [];
+    $('rep').hidden = true;
+    summary();
+
+    // 1) طريقة الفتح
+    var sOpen = row('طريقة فتح الصفحة');
+    var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+    if (location.protocol === 'file:') {
+      sOpen('bad', 'الصفحة مفتوحة من ملف على جهازك، والمتصفح يمنع تشغيل المنصة بهذه الطريقة. افتحها من رابط موقعك الذي يبدأ بـ https://.');
+      var sk = row('باقي الفحوص');
+      sk('info', 'لا يمكن إجراؤها قبل فتح الصفحة من رابط الموقع.');
+      return;
+    }
+    if (location.protocol === 'https:') sOpen('ok', 'الصفحة مفتوحة عبر https.');
+    else if (local) sOpen('ok', 'تجربة محلية على جهازك.');
+    else sOpen('warn', 'الصفحة مفتوحة بـ http. الكاميرا وتثبيت التطبيق على الهاتف يحتاجان https.');
+
+    // 2) عنوان الموقع (للنسخ إلى Supabase)
+    var sUrl = row('عنوان موقعك');
+    sUrl('info', 'ضع هذا العنوان في Supabase ← Authentication ← URL Configuration، في Site URL وفي Redirect URLs:', base);
+
+    // 3) الملفات الأساسية
+    var sKey = row('الملفات الأساسية');
+    var k = await probe(KEY);
+    if (k.missing.length) sKey('bad', 'ملفات ناقصة (' + k.missing.length + ' من ' + KEY.length + '): ' + listText(k.missing) + '. ارفعها كما هي بجانب index.html، وتأكد أن index.html في أول المستودع وليس داخل مجلد إضافي.');
+    else if (k.badType.length) sKey('bad', 'الملفات موجودة لكن نوعها غير صحيح عند الاستضافة: ' + listText(k.badType) + '. يجب أن تُخدَّم ملفات js كجافاسكربت.');
+    else sKey('ok', 'كل الملفات الأساسية موجودة (' + KEY.length + ' من ' + KEY.length + ').');
+
+    // 4) اكتمال الرفع: كل ملفات قائمة التخزين المسبق في sw.js
+    var sAll = row('اكتمال الرفع');
+    var list = [];
+    try {
+      var txt = await (await fetch('sw.js', { cache: 'no-store' })).text();
+      var m = /const PRECACHE\s*=\s*(\[[^\]]*\])/.exec(txt);
+      if (m) list = JSON.parse(m[1]).filter(function (u) { return u && u !== './'; });
+    } catch (e) { list = []; }
+    if (!list.length) {
+      sAll('info', 'هذه نسخة المصدر غير المبنية، فاكتفيت بفحص الملفات الأساسية أعلاه.');
+    } else {
+      var a = await probe(list);
+      if (a.missing.length) sAll('bad', 'ناقص ' + a.missing.length + ' من ' + list.length + ' ملفًا: ' + listText(a.missing) + '. أعد رفع المجلدات كاملة (css وjs وvendor وicons).');
+      else if (a.badType.length) sAll('bad', 'نوع بعض الملفات غير صحيح: ' + listText(a.badType) + '.');
+      else sAll('ok', 'كل ملفات المنصة مرفوعة (' + list.length + ' من ' + list.length + ').');
+    }
+
+    // 5) config.js
+    var sCfg = row('ملف الإعدادات config.js');
+    var url = String(cfg.supabaseUrl || '').trim().replace(/\/+$/, '');
+    var key = String(cfg.anonKey || '').trim();
+    var cfgOk = true; // يبقى true مع الملاحظات (warn) لنرى ردّ الخادم، ويصير false مع الأخطاء الصريحة
+    if (!url || !key) {
+      cfgOk = false;
+      sCfg('bad', 'الملف ناقص أو لم يُحمَّل: ضع فيه عنوان مشروع Supabase والمفتاح anon (Project Settings ← API).');
+    } else if (/YOUR[_-]|xxxx|example\.com/i.test(url + key)) {
+      cfgOk = false;
+      sCfg('bad', 'الملف ما زال يحتوي القيم الافتراضية. ضع عنوان مشروعك والمفتاح anon.');
+    } else {
+      var pl = jwtPayload(key);
+      var refUrl = (/^https:\/\/([a-z0-9]+)\.supabase\.(?:co|in)$/i.exec(url) || [])[1];
+      if (/^sb_secret_/.test(key) || (pl && pl.role === 'service_role')) {
+        cfgOk = false;
+        sCfg('bad', 'هذا مفتاح سري (service_role)! احذفه من الملف فورًا، وبدّله من Supabase، وضع بدله المفتاح anon العام.');
+      } else if (pl && pl.role && pl.role !== 'anon') {
+        cfgOk = false;
+        sCfg('bad', 'المفتاح من نوع غير متوقع (' + pl.role + '). المطلوب المفتاح anon public.');
+      } else if (pl && refUrl && pl.ref && pl.ref !== refUrl) {
+        sCfg('warn', 'المفتاح يخص مشروعًا آخر (' + pl.ref + ') غير مشروع العنوان (' + refUrl + ').');
+      } else if (!refUrl && !local) {
+        sCfg('warn', 'العنوان لا يشبه عنوان Supabase المعتاد (https://اسم-المشروع.supabase.co). تأكد منه.', url);
+      } else {
+        sCfg('ok', 'العنوان والمفتاح anon (العام الآمن) موضوعان' + (refUrl ? ' لمشروع ' + refUrl : '') + '.');
+      }
+    }
+
+    // 6) قاعدة البيانات
+    var sDb = row('الوصول إلى قاعدة البيانات');
+    var sSign = row('إنشاء حسابات جديدة');
+    var sConf = row('تأكيد البريد الإلكتروني');
+    if (!cfgOk) {
+      sDb('info', 'تخطّيت هذا الفحص حتى يُصلَح config.js.');
+      sSign('info', 'تخطّيت هذا الفحص.'); sConf('info', 'تخطّيت هذا الفحص.');
+      return;
+    }
+    try {
+      var r = await fetch(url + '/rest/v1/rpc/schema_version', {
+        method: 'POST',
+        headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+        body: '{}'
+      });
+      var body = null; try { body = await r.json(); } catch (e) { /* غير JSON */ }
+      if (r.ok && body && body.app === 'teacher-platform') sDb('ok', 'قاعدة البيانات تردّ وجاهزة (إصدار المخطط ' + body.version + ').');
+      else if (r.status === 404 || (body && body.code === 'PGRST202')) sDb('bad', 'الاتصال سليم لكن قاعدة البيانات غير مجهّزة: شغّل ملف supabase/schema.sql في SQL Editor.');
+      else if (r.status === 401 || r.status === 403) sDb('bad', 'Supabase رفض المفتاح. تأكد أن المفتاح anon في config.js يخص هذا المشروع.');
+      else sDb('bad', 'ردّ غير متوقع من Supabase (الرمز ' + r.status + ').');
+    } catch (e) {
+      sDb('bad', 'تعذّر الوصول إلى Supabase. تأكد من العنوان ومن اتصال الإنترنت، ومن أن المشروع غير متوقف (Paused) في لوحة Supabase.');
+    }
+
+    // 7) إعدادات الدخول (معلومات فقط)
+    var s = null;
+    try {
+      var ra = await fetch(url + '/auth/v1/settings', { headers: { apikey: key } });
+      if (ra.ok) s = await ra.json();
+    } catch (e) { s = null; }
+    if (!s) {
+      sSign('info', 'تعذّرت قراءة إعدادات الدخول من Supabase (لا يؤثر هذا على عمل المنصة).');
+      sConf('info', 'تعذّرت قراءة الإعداد.');
+    } else {
+      if (s.disable_signup === true) sSign('warn', 'التسجيل الجديد موقوف في Supabase، فلن يستطيع معلم أو مساعد جديد إنشاء حساب. فعّله من Authentication ← Sign In / Providers إن لم تقصد إيقافه.');
+      else if (s.disable_signup === false) sSign('ok', 'مفتوح: يستطيع المعلم والمساعد إنشاء حساب.');
+      else sSign('info', 'لم تُرجع Supabase هذا الإعداد.');
+      if (s.mailer_autoconfirm === true) sConf('ok', 'غير مطلوب: يدخل المستخدم مباشرة بعد إنشاء الحساب.');
+      else if (s.mailer_autoconfirm === false) sConf('warn', 'مطلوب: سيحتاج كل مستخدم جديد أن يفتح رسالة التأكيد من بريده قبل أول دخول. للتبسيط عطّله من Authentication ← Providers ← Email ← Confirm email (المنصة تعمل في الحالتين).');
+      else sConf('info', 'لم تُرجع Supabase هذا الإعداد.');
+    }
+  }
+
+  function report() {
+    var L = ['فحص منصة المعلم', 'العنوان: ' + base, 'المتصفح: ' + navigator.userAgent, ''];
+    rows.forEach(function (r) { L.push(ICON[r.st] + ' ' + r.title + ' — ' + r.detail); });
+    return L.join('\n');
+  }
+  $('again').addEventListener('click', function () { run().catch(fail); });
+  $('copy').addEventListener('click', function () {
+    var t = report(), ta = $('rep');
+    ta.value = t; ta.hidden = false;
+    var done = function () { $('copy').textContent = 'تم النسخ'; setTimeout(function () { $('copy').textContent = 'نسخ التقرير'; }, 2000); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { ta.focus(); ta.select(); });
+    else { ta.focus(); ta.select(); }
+  });
+  function fail(e) {
+    var s = row('خطأ غير متوقع في الفحص');
+    s('bad', String((e && e.message) || e));
+  }
+  run().catch(fail);
+})();
+</script>
+</body>
+</html>

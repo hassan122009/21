@@ -1,0 +1,63 @@
+/* الطلاب والتسجيل وملف الطالب وسجل الرسائل: .stu-* .reg-* .prf-* .msg-* — متغيّرات التصميم فقط وخصائص منطقية */
+
+/* ---------- القائمة */
+.stu-filters { display: flex; flex-direction: column; gap: 10px; }
+.stu-filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.stu-filter-row .select { width: auto; min-width: 150px; flex: 1 1 150px; max-width: 260px; }
+.stu-count { padding-inline: 2px; }
+.stu-more { display: flex; justify-content: center; padding-block: 4px; }
+
+/* ---------- الكاميرا وفحص الكارت والصورة */
+.stu-scan { position: relative; aspect-ratio: 4 / 3; border-radius: var(--r-lg); overflow: hidden; background: var(--ink); }
+.stu-scan video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.stu-scan-frame { position: absolute; inset: 18%; border: 3px solid var(--on-brand); border-radius: var(--r-lg); box-shadow: 0 0 0 9999px color-mix(in srgb, var(--ink) 45%, transparent); pointer-events: none; }
+.stu-cardst { display: flex; align-items: center; gap: 8px; font-size: var(--fs-sm); font-weight: 600; color: var(--ink-2); margin-top: -4px; }
+.stu-cardst.ok { color: var(--ok-ink); }
+.stu-cardst.bad { color: var(--bad-ink); }
+.stu-cardst a { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; margin-inline-start: 6px; }
+.stu-photo { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.stu-swap { padding: 12px 14px; border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--line); }
+.stu-move { padding-top: 12px; border-top: 1px solid var(--line); }
+
+/* ---------- التسجيل */
+.reg-grid { display: grid; gap: 16px; align-items: start; }
+@media (min-width: 900px) { .reg-grid { grid-template-columns: minmax(0, 1fr) 320px; } }
+.reg-strip { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--r-lg); background: var(--brand-soft); border: 1px solid var(--line); position: sticky; top: calc(var(--topbar-h, 0px) + 6px); z-index: 3; }
+.reg-ex > summary { cursor: pointer; font-weight: 600; color: var(--brand); min-height: var(--tap); display: flex; align-items: center; }
+.reg-ex > summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: var(--r-sm); }
+
+/* ---------- ملف الطالب */
+.prf-head { display: flex; flex-direction: column; gap: 14px; }
+.prf-id { display: flex; align-items: center; gap: 14px; }
+.prf-id .h2 { margin: 0 0 4px; }
+.prf-photo { background: none; border: 0; padding: 0; cursor: pointer; border-radius: 50%; flex: none; }
+.prf-photo:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.prf-photo-big { width: 100%; max-height: 60vh; object-fit: contain; border-radius: var(--r-lg); background: var(--surface-2); }
+.prf-photo-none { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px; }
+.prf-phones { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.prf-phone { display: flex; align-items: center; gap: 10px; padding-block: 2px; min-height: var(--tap); }
+.prf-phone-l { flex: 1; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: var(--fs-sm); color: var(--ink-2); }
+.prf-phone > a.num { white-space: nowrap; }
+.prf-notes { padding: 10px 12px; border-radius: var(--r-md); background: var(--surface-2); color: var(--ink-2); white-space: pre-wrap; }
+.prf-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.prf-stats.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 420px) { .prf-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.prf-score { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.prf-void { opacity: .55; text-decoration: line-through; }
+.prf-actions { position: sticky; bottom: calc(var(--tabbar-h, 0px) + 8px); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; padding: 10px; margin-top: 16px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--sh-bar); z-index: 4; }
+.prf-actions > .btn:first-child { flex: 1 1 auto; }
+/* ثلاثة أزرار (إرسال/تحصيل/المزيد) لا تتسع بالأيقونات على الهواتف (حتى ~420px): نخفي أيقونات الزرّين النصيّين،
+   وتحت 380px نضيّق الحشو والفراغ. إن ضاق الصف أكثر (خط كبير) ينزل الزر لسطر ثانٍ بدل أن يُقصّ. */
+@media (max-width: 439px) {
+  .prf-actions:has(> .btn:nth-child(3)) > .btn:not(.icon) > .ico { display: none; }
+}
+@media (max-width: 379px) {
+  .prf-actions { padding: 8px; gap: 6px; }
+  .prf-actions > .btn:not(.icon) { padding-inline: 12px; }
+}
+
+/* ---------- سجل الرسائل */
+.msg-item .item-main { gap: 8px; }
+.msg-body { display: block; width: 100%; text-align: start; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 12px; font: inherit; color: var(--ink); line-height: 1.8; white-space: pre-wrap; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; cursor: pointer; }
+.msg-body.open { -webkit-line-clamp: unset; display: block; }
+.msg-body:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
